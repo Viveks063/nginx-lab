@@ -1,6 +1,6 @@
 name: CI
 
-on: 
+on:
   push:
     branches:
       - master
@@ -8,13 +8,39 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    
+
+    permissions:
+      id-token: write
+      contents: read
+
     steps:
-      - name: checkout code
+      - name: Checkout code
         uses: actions/checkout@v4
-      - name: show project files
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ap-south-1
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Show project files
         run: ls -la
-      - name: validate python file
+
+      - name: Validate Python
         run: python -m py_compile app.py
-      - name: Build Docker Image
+
+      - name: Build Docker image
         run: docker build -t nginx-lab-app:ci .
+
+      - name: Tag Docker image
+        run: |
+          docker tag nginx-lab-app:ci \
+            ${{ vars.140023372433 }}.dkr.ecr.ap-south-1.amazonaws.com/nginx-lab-app:latest
+
+      - name: Push Docker image to ECR
+        run: |
+          docker push \
+            ${{ vars.140023372433 }}.dkr.ecr.ap-south-1.amazonaws.com/nginx-lab-app:latest
