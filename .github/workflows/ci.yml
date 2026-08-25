@@ -38,9 +38,9 @@ jobs:
       - name: Tag Docker image
         run: |
           docker tag nginx-lab-app:ci \
-            ${{ vars.140023372433 }}.dkr.ecr.ap-south-1.amazonaws.com/nginx-lab-app:latest
+            ${{ vars.AWS_ACCOUNT_ID }}.dkr.ecr.ap-south-1.amazonaws.com/nginx-lab-app:latest
 
       - name: Push Docker image to ECR
         run: |
           docker push \
-            ${{ vars.140023372433 }}.dkr.ecr.ap-south-1.amazonaws.com/nginx-lab-app:latest
+            ${{ vars.AWS_ACCOUNT_ID }}.dkr.ecr.ap-south-1.amazonaws.com/nginx-lab-app:latest
