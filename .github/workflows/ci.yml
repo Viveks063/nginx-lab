@@ -44,3 +44,26 @@ jobs:
         run: |
           docker push \
             ${{ vars.AWS_ACCOUNT_ID }}.dkr.ecr.ap-south-1.amazonaws.com/nginx-lab-app:latest
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ vars.EC2_HOST }}
+          username: ${{ vars.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd ~/nginx-lab
+            docker compose pull app
+            docker compose up -d app nginx
+          script: |
+            cd ~/nginx-lab
+            aws ecr get-login-password --region ap-south-1 | \
+            docker login --username AWS --password-stdin \
+            140023372433.dkr.ecr.ap-south-1.amazonaws.com
+            docker compose pull app
+            docker compose up -d app nginx
