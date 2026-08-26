@@ -58,12 +58,8 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
             cd ~/nginx-lab
-            docker compose pull app
-            docker compose up -d app nginx
-          script: |
-            cd ~/nginx-lab
             aws ecr get-login-password --region ap-south-1 | \
-            docker login --username AWS --password-stdin \
-            140023372433.dkr.ecr.ap-south-1.amazonaws.com
+              docker login --username AWS --password-stdin \
+              140023372433.dkr.ecr.ap-south-1.amazonaws.com
             docker compose pull app
             docker compose up -d app nginx
